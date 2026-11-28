@@ -1,0 +1,12 @@
+- read from sensors:
+	imu
+	gps
+	motor driver/encoder
+	camera
+
+- actuate
+	drive motors
+	water pump
+	servo 
+
+sudo arduino-cli compile --fqbn arduino:avr:uno patrolbot.ino && sudo arduino-cli upload -p /dev/ttyACM0 --fqbn arduino:avr:uno patrolbot.ino 
