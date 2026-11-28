@@ -1,8 +1,9 @@
 #include <Wire.h>
+#include <SoftwareSerial.h>
+#include <TinyGPS++.h>
 
 #define MPU_ADDR     0x68
 #define MPU_ADDR2     0x69
-#define WHO_AM_I     0x75
 #define SMPLRT_DIV   0x19
 #define CONFIG       0x1A
 #define GYRO_CONFIG  0x1B
@@ -10,10 +11,16 @@
 #define PWR_MGMT_1   0x6B
 #define ACCEL_XOUT_H 0x3B
 
-#define SAMPLES 500
+#define GPS_TX_PIN 5
+#define GPS_RX_PIN 4
 
-const float ACC_SCALE  = 16384.0;  // +/-2 g
-const float GYRO_SCALE = 131.0;    // +/-250 deg/s
+
+#define ACC_SCALE 16384.0;  // +/-2 g
+#define GYRO_SCALE 131.0;    // +/-250 deg/s
+
+SoftwareSerial gpsSerialPort(GPS_RX_PIN, GPS_TX_PIN);
+TinyGPSPlus gpsModule;
+
 
 
 void writeRegisterIMUS(byte reg, byte value) {
@@ -50,8 +57,53 @@ void readSensor(byte addr, int16_t &ax, int16_t &ay, int16_t &az,
   gz = readWord();
 }
 
+
+void displayGPSData() {
+  if (gpsModule.location.isValid()) {
+    Serial.print("Latitude: ");
+    Serial.println(gpsModule.location.lat(), 6); //print latitude
+    Serial.print("Longitude: ");
+    Serial.println(gpsModule.location.lng(), 6); //print longitude
+    Serial.print("Altitude: ");
+    Serial.println(gpsModule.altitude.meters()); //print altitude
+  } else {
+    Serial.println("Location: Unavailable");
+  }
+  Serial.print("Current Date: ");
+  if (gpsModule.date.isValid()) {
+    Serial.print(gpsModule.date.month());
+    Serial.print("/");
+    Serial.print(gpsModule.date.day());
+    Serial.print("/");
+    Serial.println(gpsModule.date.year());
+  }
+  else {
+    Serial.println("Date Unavailable");
+  }
+
+  Serial.print("Current Time: ");
+  if (gpsModule.time.isValid()) {
+    if (gpsModule.time.hour() < 10) Serial.print("0");
+    Serial.print(gpsModule.time.hour());
+    Serial.print(":");
+    if (gpsModule.time.minute() < 10) Serial.print("0");
+    Serial.print(gpsModule.time.minute());
+    Serial.print(":");
+    if (gpsModule.time.second() < 10) Serial.print("0");
+    Serial.print(gpsModule.time.second());
+    Serial.print(".");
+    if (gpsModule.time.centisecond() < 10) Serial.print("0");
+    Serial.println(gpsModule.time.centisecond());
+  } else {
+    Serial.println("Unavailable");
+  }
+
+  Serial.println();
+}
+
 void setup() {
   Serial.begin(9600);
+  gpsSerialPort.begin(9600);
   Wire.begin();
 
   Serial.println("Restarting!");
@@ -106,6 +158,8 @@ void loop() {
   float roll2  = atan2(ay2, az2) * 180.0 / PI;
   float pitch2 = atan2(-ax2, sqrt(ay2 * ay2 + az2 * az2)) * 180.0 / PI;
 
+/*
+  Serial.println("SENSOR 1");
     Serial.print("Acc (g): ");
   Serial.print(ax); Serial.print(", ");
   Serial.print(ay); Serial.print(", ");
@@ -120,5 +174,27 @@ void loop() {
   Serial.print("  Pitch: "); Serial.println(pitch);
   Serial.println("---------------------");
 
+  Serial.println("SENSOR 2");
+    Serial.print("Acc (g): ");
+  Serial.print(ax2); Serial.print(", ");
+  Serial.print(ay2); Serial.print(", ");
+  Serial.println(az);
+
+  Serial.print("Gyro (deg/s): ");
+  Serial.print(gx2); Serial.print(", ");
+  Serial.print(gy2); Serial.print(", ");
+  Serial.println(gz2);
+
+  Serial.print("Roll: ");  Serial.print(roll2);
+  Serial.print("  Pitch: "); Serial.println(pitch2);
+  Serial.println("---------------------");
   delay(200);
+*/
+  while (gpsSerialPort.available() > 0) {
+    if (gpsModule.encode(gpsSerialPort.read())) {
+      displayGPSData();
+      delay(1000);
+    }
+  }
+
 }
