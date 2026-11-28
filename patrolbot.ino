@@ -32,10 +32,16 @@ void setup() {
  *
  *
 */
+int numSquirts = 0;
 void loop() {
-  bool do_print = millis() - last_print > 1000;
-  squirt(true);
-  Serial.println("squirting");
+  //bool do_print = millis() - last_print > 1000;
+  if(numSquirts < 20){
+    squirt(true);
+    delay(300);
+    squirt(false);
+    delay(300);
+    numSquirts += 1;
+  }
   // drive based on state
   // /*
   /*
@@ -46,12 +52,15 @@ void loop() {
   // update state
   */
   
+  /*
   if(state < NUM_STATES - 1 && millis() - startStateT > 1000UL * state_lengths[state]){
     startStateT = millis();
     state += 1;
   }
+  */
 
   // Only counts as "printed" once a fresh IMU sample was actually integrated
+  /* *
   bool got_sample = update_loc_values(do_print);
   // update_gps(false);
 
@@ -59,5 +68,6 @@ void loop() {
     display_loc_values();
     last_print = millis();
   }
+  */
 
 }
