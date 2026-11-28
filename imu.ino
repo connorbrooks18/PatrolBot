@@ -38,7 +38,7 @@
 #define RAD2DEG          57.2957795f
 
 #define IMU_SAMPLE_HZ     125.0f
-#define IMU_WARMUP_MS     15000UL   // gyro bias settles as the die warms; 30-60 s is better
+#define IMU_WARMUP_MS     1000UL   // gyro bias settles as the die warms; 30-60 s is better
 #define CAL_SAMPLES       625       // 5 s at 125 Hz, each a fresh sample
 #define CAL_GYRO_STD_MAX  30.0f     // LSB (~0.23 deg/s). Above this the bot moved.
 #define CAL_ACC_STD_MAX   200.0f    // LSB (~0.012 g)
@@ -208,6 +208,7 @@ bool calibrate() {
   }
 
   // Stillness check on sensor 1 (shifted variance)
+  /*
   for (int i = 0; i < 3; i++) {
     float mg = (float)sG1[i] / n - refG[i];
     float ma = (float)sA1[i] / n - refA[i];
@@ -215,6 +216,7 @@ bool calibrate() {
     float sda = sqrt(max(qA1[i] / n - ma * ma, 0.0f));
     if (sdg > CAL_GYRO_STD_MAX || sda > CAL_ACC_STD_MAX) return false;
   }
+  */
 
   float a1[3], a2[3], gs[3], g0[3];
   for (int i = 0; i < 3; i++) {

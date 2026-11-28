@@ -1,3 +1,4 @@
+/* GPS disabled for now (AltSoftSerial uses Timer1, which conflicts with Servo.h).
 // GPS on AltSoftSerial instead of SoftwareSerial.
 // SoftwareSerial disables interrupts for ~1 ms per received byte, which stalled
 // the interrupt-driven I2C (Wire) reads of the IMUs during each NMEA burst.
@@ -68,3 +69,4 @@ void update_gps(bool do_print){
 
 }
 
+*/
